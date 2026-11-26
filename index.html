@@ -68,7 +68,27 @@ function renderFeelings(){const f=[['😊','Happy'],['😢','Sad'],['😡','Angr
 function renderRoutine(){document.getElementById('routineList').innerHTML=routines.map(([e,t])=>`<label class="routine-row"><input type="checkbox" data-routine="${t}" ${state.routine[t]?'checked':''}><span style="font-size:26px">${e}</span><strong>${t}</strong></label>`).join('');document.querySelectorAll('[data-routine]').forEach(c=>c.onchange=()=>{state.routine[c.dataset.routine]=c.checked;updateRoutine();});updateRoutine();}
 function updateRoutine(){const n=Object.values(state.routine).filter(Boolean).length;document.getElementById('routineBar').style.width=(n/routines.length*100)+'%';document.getElementById('routineProgress').textContent=`${n} of ${routines.length} steps checked. Every little step counts.`;updateReport();}
 function resetRoutine(){state.routine={};renderRoutine();}
-function renderProducts(){document.getElementById('products').innerHTML=products.map(([e,n,d,p,status])=>`<article class="card"><div class="emoji">${e}</div><span class="pill">${status}</span><h3>${n}</h3><p class="muted">${d}</p><div class="product-price">${p}</div><p class="notice">${status==='Free starter'?'Included in this demo':'Planned product — checkout not active'}</p><button class="${status==='Free starter'?'':'secondary'}" ${status==='Free starter'?'onclick="go(\\'communication\\')"':'disabled'}>${status==='Free starter'?'Try free activity':'Coming soon'}</button></article>`).join('');}
+
+function renderProducts(){
+  document.getElementById('products').innerHTML=products.map(([e,n,d,p,status])=>`
+    <article class="card">
+      <div class="emoji">${e}</div>
+      <span class="pill">${status}</span>
+      <h3>${n}</h3>
+      <p class="muted">${d}</p>
+      <div class="product-price">${p}</div>
+      <p class="notice">${status==='Free starter'?'Included in this demo':'Planned product — checkout not active'}</p>
+      <button class="${status==='Free starter'?'':'secondary'}" ${status==='Free starter'?'data-open-communication':'disabled'}>
+        ${status==='Free starter'?'Try free activity':'Coming soon'}
+      </button>
+    </article>
+  `).join('');
+
+  document.querySelectorAll('[data-open-communication]').forEach(button=>{
+    button.addEventListener('click',()=>go('communication'));
+  });
+}
+ renderProducts(){document.getElementById('products').innerHTML=products.map(([e,n,d,p,status])=>`<article class="card"><div class="emoji">${e}</div><span class="pill">${status}</span><h3>${n}</h3><p class="muted">${d}</p><div class="product-price">${p}</div><p class="notice">${status==='Free starter'?'Included in this demo':'Planned product — checkout not active'}</p><button class="${status==='Free starter'?'':'secondary'}" ${status==='Free starter'?'onclick="go(\\'communication\\')"':'disabled'}>${status==='Free starter'?'Try free activity':'Coming soon'}</button></article>`).join('');}
 function updateReport(){document.getElementById('reportStars').textContent=state.stars;document.getElementById('reportDone').textContent=state.done;document.getElementById('reportRoutine').textContent=Object.values(state.routine).filter(Boolean).length;document.getElementById('summary').textContent=`${state.done} game activities completed, ${state.stars} stars earned, ${Object.values(state.routine).filter(Boolean).length} routine steps checked. This is a simple activity summary, not a developmental assessment.`;}
 function exportReport(){const text=`Bright Steps Learning – Session Summary\nStars: ${state.stars}\nActivities completed: ${state.done}\nRoutine steps checked: ${Object.values(state.routine).filter(Boolean).length}\nGenerated on: ${new Date().toLocaleDateString()}\nThis is not a developmental assessment.`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download='bright-steps-session-summary.txt';a.click();URL.revokeObjectURL(a.href);}
 function resetProgress(){if(!confirm('Reset this browser session progress?'))return;state.stars=0;state.done=0;state.routine={};state.last='';document.getElementById('starCount').textContent='0';renderRoutine();updateReport();}
